@@ -30,6 +30,14 @@ jobs:
           git clone --depth 1 https://github.com/xybp888/iOS-SDKs.git /tmp/sdks
           echo "SDK=/tmp/sdks/iPhoneOS9.3.sdk" >> $GITHUB_ENV
 
+      - name: Build libdispatch (not packaged on Ubuntu 24.04)
+        run: |
+          git clone --depth 1 https://github.com/swiftlang/swift-corelibs-libdispatch.git /tmp/libdispatch
+          cmake -S /tmp/libdispatch -B /tmp/libdispatch/build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DENABLE_SWIFT=OFF -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=/usr/local
+          cmake --build /tmp/libdispatch/build
+          sudo cmake --install /tmp/libdispatch/build
+          sudo ldconfig
+
       - name: Prepare /opt/cross
         run: sudo mkdir -p /opt/cross && sudo chown -R $USER /opt/cross
 
