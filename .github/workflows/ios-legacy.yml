@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang llvm lld cmake ninja-build git make autoconf automake libtool \
-            pkg-config libssl-dev zlib1g-dev libxml2-dev uuid-dev curl zip libblocksruntime-dev libdispatch-dev
+            pkg-config libssl-dev zlib1g-dev libxml2-dev uuid-dev curl zip libblocksruntime-dev
           sudo apt-get install -y ldid || true
 
       - name: iOS 9.3 SDK
