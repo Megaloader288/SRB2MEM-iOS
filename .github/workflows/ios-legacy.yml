@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang llvm lld cmake ninja-build git make autoconf automake libtool \
-            pkg-config libssl-dev zlib1g-dev libxml2-dev uuid-dev curl zip libblocksruntime-dev
+            pkg-config libssl-dev zlib1g-dev libxml2-dev uuid-dev curl zip libblocksruntime-dev libdispatch-dev
           sudo apt-get install -y ldid || true
 
       - name: iOS 9.3 SDK
@@ -38,7 +38,7 @@ jobs:
           git clone --depth 1 https://github.com/tpoechtrager/apple-libtapi.git /tmp/tapi
           (cd /tmp/tapi && INSTALLPREFIX=/opt/cross ./build.sh && ./install.sh)
           git clone --depth 1 https://github.com/tpoechtrager/cctools-port.git /tmp/cctools
-          (cd /tmp/cctools/cctools && ./configure --prefix=/opt/cross --target=arm-apple-darwin11 --with-libtapi=/opt/cross \
+          (cd /tmp/cctools/cctools && CC=clang CXX=clang++ ./configure --prefix=/opt/cross --target=arm-apple-darwin11 --with-libtapi=/opt/cross \
              && make -j4 && make install)
           echo "/opt/cross/bin" >> $GITHUB_PATH
           echo "LD64=/opt/cross/bin/arm-apple-darwin11-ld" >> $GITHUB_ENV
