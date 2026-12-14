@@ -48,15 +48,6 @@ jobs:
           LIPO=lipo ./ios/build_sdl_cross.sh || true
           ls ios/build/sdl2
 
-      - name: Game data
-        continue-on-error: true
-        run: |
-          mkdir -p gamedata
-          base=https://alam.srb2.org/SRB2/2.0.6-Final/Resources
-          for f in srb2.wad zones.dta soar.dta drill.dta music.dta rings.wpn sonic.plr tails.plr knux.plr; do
-            [ -f gamedata/$f ] || curl -fL --retry 3 -o gamedata/$f $base/$f || echo "::warning::missing $f"
-          done
-
       - name: Build IPA
         run: ./ios/build_ios.sh
 

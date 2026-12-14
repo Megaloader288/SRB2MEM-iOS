@@ -135,7 +135,7 @@ int main(int argc, char **argv)
 		const char *docs = iOS_GetDocumentsPath();
 		const char *bundle = iOS_GetBundlePath();
 		FILE *t;
-		snprintf(waddir, sizeof waddir, "%s/srb2.wad", docs);
+		snprintf(waddir, sizeof waddir, "%s/srb2.srb", docs);
 		t = fopen(waddir, "rb");
 		if (t) { fclose(t); snprintf(waddir, sizeof waddir, "%s", docs); }
 		else snprintf(waddir, sizeof waddir, "%s", bundle);
