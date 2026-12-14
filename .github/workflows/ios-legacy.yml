@@ -1,0 +1,69 @@
+name: Build SRB2MEM iOS legacy (armv7, iOS 9.3 SDK)
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      archs:
+        description: "Architectures"
+        default: "armv7"
+
+jobs:
+  ios:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ARCHS: ${{ github.event.inputs.archs || 'armv7' }}
+      CROSS: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm lld cmake ninja-build git make autoconf automake libtool \
+            pkg-config libssl-dev zlib1g-dev libxml2-dev uuid-dev curl zip ldid || sudo apt-get install -y clang llvm cmake git make zip curl
+
+      - name: iOS 9.3 SDK
+        run: |
+          git clone --depth 1 https://github.com/xybp888/iOS-SDKs.git /tmp/sdks
+          echo "SDK=/tmp/sdks/iPhoneOS9.3.sdk" >> $GITHUB_ENV
+
+      - name: Apple ld64 + lipo (cctools-port, with libtapi for .tbd stubs)
+        run: |
+          git clone --depth 1 https://github.com/tpoechtrager/apple-libtapi.git /tmp/tapi
+          (cd /tmp/tapi && INSTALLPREFIX=/opt/cross ./build.sh && ./install.sh)
+          git clone --depth 1 https://github.com/tpoechtrager/cctools-port.git /tmp/cctools
+          (cd /tmp/cctools/cctools && ./configure --prefix=/opt/cross --target=arm-apple-darwin11 --with-libtapi=/opt/cross \
+             && make -j4 && make install)
+          echo "/opt/cross/bin" >> $GITHUB_PATH
+          echo "LD64=/opt/cross/bin/arm-apple-darwin11-ld" >> $GITHUB_ENV
+          echo "LIPO=/opt/cross/bin/arm-apple-darwin11-lipo" >> $GITHUB_ENV
+
+      - name: SDL2 + SDL2_mixer
+        run: |
+          mkdir -p ios/deps
+          git clone --depth 1 --branch release-2.28.5 https://github.com/libsdl-org/SDL ios/deps/SDL
+          git clone --depth 1 --branch release-2.6.3 https://github.com/libsdl-org/SDL_mixer ios/deps/SDL2_mixer
+          LIPO=lipo ./ios/build_sdl_cross.sh || true
+          ls ios/build/sdl2
+
+      - name: Game data
+        continue-on-error: true
+        run: |
+          mkdir -p gamedata
+          base=https://alam.srb2.org/SRB2/2.0.6-Final/Resources
+          for f in srb2.wad zones.dta soar.dta drill.dta music.dta rings.wpn sonic.plr tails.plr knux.plr; do
+            [ -f gamedata/$f ] || curl -fL --retry 3 -o gamedata/$f $base/$f || echo "::warning::missing $f"
+          done
+
+      - name: Build IPA
+        run: ./ios/build_ios.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SRB2MEM-legacy
+          path: |
+            ios/build/SRB2MEM.ipa
+            ios/build/obj-*/err.log
