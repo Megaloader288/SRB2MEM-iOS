@@ -29,6 +29,9 @@ jobs:
           git clone --depth 1 https://github.com/xybp888/iOS-SDKs.git /tmp/sdks
           echo "SDK=/tmp/sdks/iPhoneOS9.3.sdk" >> $GITHUB_ENV
 
+      - name: Prepare /opt/cross
+        run: sudo mkdir -p /opt/cross && sudo chown -R $USER /opt/cross
+
       - name: Apple ld64 + lipo (cctools-port, with libtapi for .tbd stubs)
         run: |
           git clone --depth 1 https://github.com/tpoechtrager/apple-libtapi.git /tmp/tapi
