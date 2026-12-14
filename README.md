@@ -1,13 +1,13 @@
 # SRB2MEM - SRB2 2.0 for Android!
 
-SRB2MEM (MEM stands for Marriage Edition Mobile) is an Android port of SRB2 2.0 (version 2.0.7 to be exact) with SDL2. It currently has Software renderer only, on-screen touch controls and SDL2_mixer audio.
+SRB2MEM (MEM stands for Marriage Edition Mobile) is an Android (and iOS) port of SRB2 2.0 (version 2.0.7 to be exact) with SDL2. It currently has Software renderer only, on-screen touch controls and SDL2_mixer audio.
 
 ## Build status
 
 The native code (the whole engine + SDL2 + SDL2_mixer) was compiled with the real Android NDK r26d
 for both `arm64-v8a` and `armeabi-v7a` and links cleanly.
 
-## Get the APK! (no PC tools needed)
+## Get the APK (or IPA)! (no PC tools needed)
 
 1. Create a free GitHub account and a new **empty repository**.
 2. Upload everything in this folder (drag and drop the files/folders into the repo page,
